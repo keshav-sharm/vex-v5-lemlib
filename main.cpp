@@ -13,20 +13,18 @@ pros:: MotorGroup dr4b ({-13, -14}, pros::MotorGearset::red);
 
 pros::Motor claw(12, pros::MotorGearset::green);
 
-pros::Motor claw_spinner(-19, pros::MotorGearset::green);
-
 // Inertial Sensor on port 12
 pros :: Imu imu (2); 
 
 // tracking wheels
 // horizontal tracking wheel encoder. Rotation sensor, port 4, not reversed
-pros::Rotation horizontalEnc(13);
+pros::Rotation horizontalEnc(17);
 // vertical tracking wheel encoder. Rotation sensor, port 18, reversed
-pros::Rotation verticalEnc(18);
+pros::Rotation verticalEnc(-3);
 // horizontal tracking wheel. 2.75" diameter, 5.75" offset, back of the robot (negative)
-lemlib::TrackingWheel horizontal(&horizontalEnc, lemlib::Omniwheel::NEW_2, -5.75);
+lemlib::TrackingWheel horizontal(&horizontalEnc, lemlib::Omniwheel::NEW_2, +1.5);
 // vertical tracking wheel. 2.75" diameter, 2.5" offset, left of the robot (negative)
-lemlib::TrackingWheel vertical(&verticalEnc, lemlib::Omniwheel::NEW_2, -2.5);
+lemlib::TrackingWheel vertical(&verticalEnc, lemlib::Omniwheel::NEW_2, -0.5);
 
 // drivetrain settings
 lemlib::Drivetrain drivetrain(&leftMotors, // left motor group
@@ -62,9 +60,9 @@ lemlib::ControllerSettings angularController(1.5, // proportional gain (kP)
 );
 
 // sensors for odometry
-lemlib::OdomSensors sensors(nullptr, // vertical tracking wheel
+lemlib::OdomSensors sensors(&vertical, // vertical tracking wheel
                             nullptr, // vertical tracking wheel 2, set to nullptr as we don't have a second one
-                            nullptr, // horizontal tracking wheel
+                            &horizontal, // horizontal tracking wheel
                             nullptr, // horizontal tracking wheel 2, set to nullptr as we don't have a second one
                             &imu // inertial sensor
 );
@@ -101,8 +99,6 @@ void initialize() {
 
     dr4b.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD); // set dr4b to hold position when no power is applied
     claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD); // set claw to hold position when no power is applied
-    claw_spinner.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD); // set claw spinner to hold position when no power is applied
-    
     
     pros::Task screenTask([&]() {
         while (true) {
@@ -139,8 +135,8 @@ ASSET(example_txt); // '.' replaced with "_" to make c++ happy
  */
 void autonomous() {
     //pin clamp/dr4b set
+    chassis.setPose(0, 0, 0); // set the starting pose of the robot to x: 0, y: 0, theta: 0
     claw.move(127);
-    claw_spinner.move(127);
     dr4b.move_voltage(25 * 100); // move dr4b up to score pin 1
     
     //toggler activation and setup to toggle/flip
@@ -148,31 +144,57 @@ void autonomous() {
     chassis.waitUntilDone(); // wait until the movement is done
     chassis.moveToPoint(0, -4, 500, {.forwards=false,.maxSpeed = 127}); 
     chassis.waitUntilDone(); // wait until the movement is done
-    chassis.moveToPoint(0, 16, 2000, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    chassis.moveToPoint(0, 16, 1000, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
     chassis.waitUntilDone(); // wait until the movement is done
 
     //align to goal
-    chassis.turnToHeading(90, 2500); // turn to heading 0 in 2.5 
+    chassis.turnToHeading(91, 500); // turn to heading 0 in 2.5 
     chassis.waitUntilDone(); // wait until the movement is done
-    chassis.moveToPoint(20, 16, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    chassis.moveToPoint(21, 16, 1000, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
     chassis.waitUntilDone(); // wait until the movement is done
 
     //score pin 1
     dr4b.move_voltage(-30 * 100); // move dr4b down to score pin 1
-    pros::delay(500);
-    claw.move_voltage(-15 * 100);
-    pros::delay(500);
+    claw.move(-54);
+    pros::delay(300);
 
     //align to pin 2
-    chassis.moveToPoint(0, 16, 2500, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    chassis.moveToPoint(7, 16, 1000, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
     chassis.waitUntilDone(); // wait until the movement is done
-    chassis.turnToHeading(0, 2500); // turn to heading 0 in 2.5
+    chassis.moveToPose(19.5, 37.5, 55, 2500, {.forwards = true, .maxSpeed = 50}); // move to x: 0, y: 0 in 5 seconds, backwards
     chassis.waitUntilDone(); // wait until the movement is done
-
+   
     //pickup pin 2 and align to goal
+    claw.move(127);
+    dr4b.move_voltage(50 * 100); // move dr4b up to score pin 2
+    pros::delay(300);
+    chassis.moveToPoint(24, 19, 1000, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    chassis.waitUntilDone(); // wait until the movement is done
+    pros::delay(300);
+   
+    //score pin 2
+    dr4b.move_voltage(-50 * 100); // move dr4b down to score pin 2
+    claw.move(-54);
+    pros::delay(300);
+
+    //align to pin 3 and pickup/lift
+    chassis.moveToPoint(38, 19, 1000, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y:
+    chassis.waitUntilDone(); // wait until the movement is done
+    chassis.moveToPose(63, 5, 150, 2500, {.forwards = true, .maxSpeed = 50}); // move to
+    chassis.waitUntilDone(); // wait until the movement is done
+    claw.move(127);
+    dr4b.move_voltage(60 * 100); // move dr4b up to score pin 2
+    pros::delay(300);
+
+    //align to goal and score pin 3
+    chassis.moveToPose(38, 5, 270, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    chassis.waitUntilDone(); // wait until the movement is done
+    dr4b.move_voltage(-60 * 100); // move dr4b down to score pin 2
+    claw.move(-54);
+    pros::delay(300);
+
 
     
-    //score pin 2
  }
 
 /**
@@ -191,15 +213,12 @@ void opcontrol() {
     
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
         claw.move(127);
-        claw_spinner.move(127);
         }
         else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
         claw.move(-127);
-        claw_spinner.move(-127);
         }
         else {
         claw.move(0);
-        claw_spinner.move(0);
         }
         if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
         dr4b.move(127);
