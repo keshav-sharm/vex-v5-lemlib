@@ -62,8 +62,8 @@ lemlib::ControllerSettings angularController(1.5, // proportional gain (kP)
 // sensors for odometry
 lemlib::OdomSensors sensors(&vertical, // vertical tracking wheel
                             nullptr, // vertical tracking wheel 2, set to nullptr as we don't have a second one
-                            &horizontal, // horizontal tracking wheel
-                            nullptr, // horizontal tracking wheel 2, set to nullptr as we don't have a second one
+                            nullptr, // horizontal tracking wheel
+                            &horizontal, // horizontal tracking wheel 2, set to nullptr as we don't have a second one
                             &imu // inertial sensor
 );
 
@@ -137,7 +137,7 @@ void autonomous() {
     //pin clamp/dr4b set
     chassis.setPose(0, 0, 0); // set the starting pose of the robot to x: 0, y: 0, theta: 0
     claw.move(54);
-    dr4b.move_voltage(25 * 100); // move dr4b up to score pin 1
+    dr4b.move_voltage(30 * 100); // move dr4b up to score pin 1
     
     //toggler activation and setup to toggle/flip
     chassis.moveToPoint(0, 2, 500, {.forwards = true, .maxSpeed = 127});
@@ -161,15 +161,16 @@ void autonomous() {
     //align to pin 2
     chassis.moveToPoint(7, 16.5, 1000, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
     chassis.waitUntilDone(); // wait until the movement is done
-    chassis.moveToPose(19, 37, 52.5, 2500, {.forwards = true, .maxSpeed = 50}); // move to x: 0, y: 0 in 5 seconds, backwards
-    //use to be 55 above for angle
+    chassis.moveToPose(19, 37, 52.5, 4000, {.forwards = true, .maxSpeed = 40}); // move to x: 0, y: 0 in 5 seconds, backwards
+    //use to be 55 above for angle, used to be 19, 37 for x,y, used to be 50 for speed, 2500 timeout 
     chassis.waitUntilDone(); // wait until the movement is done
    
     //pickup pin 2 and align to goal
     claw.move(127);
     dr4b.move_voltage(50 * 100); // move dr4b up to score pin 2
     pros::delay(300);
-    chassis.moveToPoint(24, 19, 1000, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    chassis.moveToPoint(24, 17, 2000, {.forwards = true, .maxSpeed = 100}); // move to x: 0, y: 0 in 5 seconds, backwards,
+    //used to be 127 for speed, 1000 timeout
     chassis.waitUntilDone(); // wait until the movement is done
     pros::delay(300);
    
@@ -181,20 +182,23 @@ void autonomous() {
     //align to pin 3 and pickup/lift
     chassis.moveToPoint(24, 40, 1000, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y:
     chassis.waitUntilDone(); // wait until the movement is done
-    chassis.turnToHeading(120, 1500); // turn to heading 0 in 2.5
+    //chassis.turnToHeading(115, 1500); // turn to heading 0 in 2.5
+    //chassis.waitUntilDone(); // wait until the movement is done
+    chassis.moveToPose(46.5, 22.25, 137, 2500, {.forwards = true, .lead=0.05 , .maxSpeed = 40}); // move to x: 0, y: 0 in 5 seconds, backwards
     chassis.waitUntilDone(); // wait until the movement is done
-    chassis.setPose(0, 0, 0); // set the starting pose of the robot to x: 0, y: 0, theta: 0
-    chassis.moveToPoint(-1, 27, 2500, {.forwards = true, .maxSpeed = 100}); // move to
-    chassis.waitUntilDone(); // wait until the movement is done
+    //chassis.setPose(0, 0, 0); // set the starting pose of the robot to x: 0, y: 0, theta: 0
+    //chassis.moveToPoint(-1, 25.75, 2500, {.forwards = true, .maxSpeed = 75}); // move to
+    //chassis.waitUntilDone(); // wait until the movement is done
     claw.move(127);
-    dr4b.move_voltage(50 * 100); // move dr4b up to score pin 2
+    dr4b.move_voltage(60 * 100); // move dr4b up to score pin 2
     pros::delay(1000);
 
     //align to goal and score pin 3
-    chassis.moveToPose(18.5, 15.5, 135, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    chassis.moveToPose(26, 15, 270, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    //chassis.moveToPose(18.5, 15.5, 135, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
     //if make 18.5 above negative, can score on other qudrant alliance goal
     chassis.waitUntilDone(); // wait until the movement is done
-    dr4b.move_voltage(-50 * 100); // move dr4b down to score pin 2
+    dr4b.move_voltage(-60 * 100); // move dr4b down to score pin 2
     claw.move(-54);
     pros::delay(300);
 
