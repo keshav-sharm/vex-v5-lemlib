@@ -225,7 +225,7 @@ void autonomous() {
     pros::delay(750);
 
     //align to goal and score pin 3
-    chassis.moveToPose(22, 15.5, 270, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    chassis.moveToPose(22, 16.5, 270, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
     printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     //chassis.moveToPose(18.5, 15.5, 135, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
     //if make 18.5 above negative, can score on other qudrant alliance goal
@@ -235,8 +235,7 @@ void autonomous() {
     claw.move(-54);
     pros::delay(300);
 
-    for (int i = 0; i < 2; i++) {
-    //align to loading zone and pickup pin
+    //align to loading zone and pickup pin 4
     chassis.moveToPose(65, 15, 270, 2500, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
      printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     chassis.waitUntilDone(); // wait until the movement is done
@@ -248,23 +247,48 @@ void autonomous() {
     chassis.moveToPose(65, 1, 180, 2500, {.forwards = true, .lead=0, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
     printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
-    //align to goal and score pin
+    //align to goal and score pin 4
     chassis.moveToPose(65, 15, 180, 2500, {.forwards = false, .lead=0, .maxSpeed = 127}); // move to x: 0,
     chassis.waitUntilDone(); // wait until the movement is done
     dr4b.move(127);
     while (lift_sensor.get_position() < 9000) pros::delay(10);
     dr4b.brake();
-    //dr4b.move_voltage(60 * 100); // move dr4b down to score pin 2
+    //dr4b.move_voltage(60 * 100); // move dr4b down to score pin 3
     pros::delay(500);
-    chassis.moveToPose(22, 15.5, 270, 2500, {.forwards = true,.maxSpeed = 127}); // move to x: 0,
+    chassis.moveToPose(22, 16.5, 270, 2500, {.forwards = true,.maxSpeed = 127}); // move to x: 0,
     chassis.waitUntilDone(); // wait until the movement is done
-    dr4b.move_voltage(-20 * 100); // move dr4b down to
+    dr4b.move_voltage(-60 * 100); // move dr4b down to
     pros::delay(300);
     claw.move(-54);
 
-    }
+    //align to loading zone and pickup pin 5
+    chassis.moveToPose(65, 15, 270, 2500, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+     printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    chassis.waitUntilDone(); // wait until the movement is done
+    chassis.moveToPose(65, 10, 180, 2500, {.forwards = true, .lead=0, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+     printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    chassis.waitUntilDone(); // wait until the movement is done
+    claw.move(500);
+    pros::delay(100);
+    chassis.moveToPose(65, 1, 180, 2500, {.forwards = true, .lead=0, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
 
-    //go to midfiedld 
+    //align to goal and score pin 5
+    chassis.moveToPose(65, 15, 180, 2500, {.forwards = false, .lead=0, .maxSpeed = 127}); // move to x: 0,
+    chassis.waitUntilDone(); // wait until the movement is done
+    dr4b.move(127);
+    while (lift_sensor.get_position() < 9000) pros::delay(10);
+    dr4b.brake();
+    //dr4b.move_voltage(60 * 100); // move dr4b down to score pin 5
+    pros::delay(500);
+    chassis.moveToPose(22, 16.5, 270, 2500, {.forwards = true,.maxSpeed = 127}); // move to x: 0,
+    chassis.waitUntilDone(); // wait until the movement is done
+    dr4b.move_voltage(-30 * 100); // move dr4b down to
+    pros::delay(300);
+    claw.move(-54);
+
+
+    //go to midfield 
     pros::delay(500);
     chassis.moveToPose(0, 70, 180, 10000, {.forwards = false, .lead=0.01, .maxSpeed = 127}); // move to x: 0,
 
