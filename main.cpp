@@ -13,8 +13,12 @@ pros:: MotorGroup dr4b ({-13, -14}, pros::MotorGearset::red);
 
 pros::Motor claw(12, pros::MotorGearset::green);
 
+pros :: MotorGroup toggle({-5, 1}, pros::MotorGearset::red);
+
 // Inertial Sensor on port 12
 pros :: Imu imu (2); 
+
+pros :: Rotation lift_sensor(19);
 
 // tracking wheels
 // horizontal tracking wheel encoder. Rotation sensor, port 4, not reversed
@@ -62,8 +66,8 @@ lemlib::ControllerSettings angularController(1.5, // proportional gain (kP)
 // sensors for odometry
 lemlib::OdomSensors sensors(&vertical, // vertical tracking wheel
                             nullptr, // vertical tracking wheel 2, set to nullptr as we don't have a second one
-                            nullptr, // horizontal tracking wheel
-                            &horizontal, // horizontal tracking wheel 2, set to nullptr as we don't have a second one
+                            &horizontal, // horizontal tracking wheel
+                            nullptr, // horizontal tracking wheel 2, set to nullptr as we don't have a second one
                             &imu // inertial sensor
 );
 
@@ -99,6 +103,9 @@ void initialize() {
 
     dr4b.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD); // set dr4b to hold position when no power is applied
     claw.set_brake_mode(pros::E_MOTOR_BRAKE_HOLD); // set claw to hold position when no power is applied
+    lift_sensor.reset_position(); // Sets the Rotation Sensor's current angle to 0
+    dr4b.tare_position();   // Also resets the motor's internal encoder to 0
+
     
     pros::Task screenTask([&]() {
         while (true) {
@@ -134,10 +141,17 @@ ASSET(example_txt); // '.' replaced with "_" to make c++ happy
  * This is an example autonomous routine which demonstrates a lot of the features LemLib has to offer
  */
 void autonomous() {
+    dr4b.set_brake_mode(pros::MotorBrake::hold);
+    lift_sensor.reset_position(); // Sets the Rotation Sensor's current angle to 0
+    dr4b.tare_position();   // Also resets the motor's internal encoder to 0
+   
     //pin clamp/dr4b set
     chassis.setPose(0, 0, 0); // set the starting pose of the robot to x: 0, y: 0, theta: 0
     claw.move(54);
-    dr4b.move_voltage(30 * 100); // move dr4b up to score pin 1
+    dr4b.move(127);
+    while (lift_sensor.get_position() < 1500) pros::delay(10);
+    dr4b.brake();
+    //dr4b.move_voltage(20 * 100); // move dr4b up to score pin 1
     
     //toggler activation and setup to toggle/flip
     chassis.moveToPoint(0, 2, 500, {.forwards = true, .maxSpeed = 127});
@@ -151,56 +165,111 @@ void autonomous() {
     chassis.turnToHeading(90, 500); // turn to heading 0 in 2.5 
     chassis.waitUntilDone(); // wait until the movement is done
     chassis.moveToPoint(21, 16.5, 1000, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     chassis.waitUntilDone(); // wait until the movement is done
 
     //score pin 1
-    dr4b.move_voltage(-35 * 100); // move dr4b down to score pin 1
+    pros::delay(100);
+    dr4b.move_voltage(-30 * 100); // move dr4b down to score pin 1
+    pros::delay(100);
     claw.move(-54);
     pros::delay(300);
 
     //align to pin 2
     chassis.moveToPoint(7, 16.5, 1000, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     chassis.waitUntilDone(); // wait until the movement is done
     chassis.moveToPose(19, 37, 52.5, 4000, {.forwards = true, .maxSpeed = 40}); // move to x: 0, y: 0 in 5 seconds, backwards
+    printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     //use to be 55 above for angle, used to be 19, 37 for x,y, used to be 50 for speed, 2500 timeout 
     chassis.waitUntilDone(); // wait until the movement is done
    
     //pickup pin 2 and align to goal
     claw.move(127);
-    dr4b.move_voltage(50 * 100); // move dr4b up to score pin 2
+    pros::delay(100);
+    dr4b.move(127);
+    while (lift_sensor.get_position() < 3500) pros::delay(10);
+    dr4b.brake();
+    //dr4b.move_voltage(45 * 100); // move dr4b up to score pin 2
     pros::delay(300);
     chassis.moveToPoint(24, 17, 2000, {.forwards = true, .maxSpeed = 100}); // move to x: 0, y: 0 in 5 seconds, backwards,
+    printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     //used to be 127 for speed, 1000 timeout
     chassis.waitUntilDone(); // wait until the movement is done
     pros::delay(300);
    
     //score pin 2
-    dr4b.move_voltage(-50 * 100); // move dr4b down to score pin 2
+    dr4b.move_voltage(-45 * 100); // move dr4b down to score pin 2
+    pros::delay(200);
     claw.move(-54);
     pros::delay(300);
 
     //align to pin 3 and pickup/lift
     chassis.moveToPoint(24, 40, 1000, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y:
+    printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     chassis.waitUntilDone(); // wait until the movement is done
     //chassis.turnToHeading(115, 1500); // turn to heading 0 in 2.5
     //chassis.waitUntilDone(); // wait until the movement is done
     chassis.moveToPose(46.5, 22.25, 137, 2500, {.forwards = true, .lead=0.05 , .maxSpeed = 40}); // move to x: 0, y: 0 in 5 seconds, backwards
+    printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     chassis.waitUntilDone(); // wait until the movement is done
     //chassis.setPose(0, 0, 0); // set the starting pose of the robot to x: 0, y: 0, theta: 0
     //chassis.moveToPoint(-1, 25.75, 2500, {.forwards = true, .maxSpeed = 75}); // move to
     //chassis.waitUntilDone(); // wait until the movement is done
     claw.move(127);
-    dr4b.move_voltage(60 * 100); // move dr4b up to score pin 2
-    pros::delay(1000);
+    pros::delay(300);
+    dr4b.move(127);
+    while (lift_sensor.get_position() < 5000) pros::delay(10);
+    dr4b.brake();
+    //dr4b.move_voltage(45 * 100); // move dr4b up to score pin 2
+    pros::delay(750);
 
     //align to goal and score pin 3
-    chassis.moveToPose(26, 15, 270, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    chassis.moveToPose(22, 15.5, 270, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
     //chassis.moveToPose(18.5, 15.5, 135, 2500, {.forwards = true, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
     //if make 18.5 above negative, can score on other qudrant alliance goal
     chassis.waitUntilDone(); // wait until the movement is done
-    dr4b.move_voltage(-60 * 100); // move dr4b down to score pin 2
+    dr4b.move_voltage(-50 * 100); // move dr4b down to score pin 2
+    pros::delay(300);
     claw.move(-54);
     pros::delay(300);
+
+    for (int i = 0; i < 2; i++) {
+    //align to loading zone and pickup pin
+    chassis.moveToPose(65, 15, 270, 2500, {.forwards = false, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+     printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    chassis.waitUntilDone(); // wait until the movement is done
+    chassis.moveToPose(65, 10, 180, 2500, {.forwards = true, .lead=0, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+     printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+    chassis.waitUntilDone(); // wait until the movement is done
+    claw.move(500);
+    pros::delay(100);
+    chassis.moveToPose(65, 1, 180, 2500, {.forwards = true, .lead=0, .maxSpeed = 127}); // move to x: 0, y: 0 in 5 seconds, backwards
+    printf("X: %.2f, Y: %.2f, Theta: %.2f\n", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta);
+
+    //align to goal and score pin
+    chassis.moveToPose(65, 15, 180, 2500, {.forwards = false, .lead=0, .maxSpeed = 127}); // move to x: 0,
+    chassis.waitUntilDone(); // wait until the movement is done
+    dr4b.move(127);
+    while (lift_sensor.get_position() < 9000) pros::delay(10);
+    dr4b.brake();
+    //dr4b.move_voltage(60 * 100); // move dr4b down to score pin 2
+    pros::delay(500);
+    chassis.moveToPose(22, 15.5, 270, 2500, {.forwards = true,.maxSpeed = 127}); // move to x: 0,
+    chassis.waitUntilDone(); // wait until the movement is done
+    dr4b.move_voltage(-20 * 100); // move dr4b down to
+    pros::delay(300);
+    claw.move(-54);
+
+    }
+
+    //go to midfiedld 
+    pros::delay(500);
+    chassis.moveToPose(0, 70, 180, 10000, {.forwards = false, .lead=0.01, .maxSpeed = 127}); // move to x: 0,
+
+
+
 
 
     
@@ -237,6 +306,12 @@ void opcontrol() {
         }
         else {
         dr4b.move(0);
+        }
+        if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+        toggle.move(127 * .50);
+        }
+        else {
+            toggle.move(0);
         }
         pros::delay(10);
  }
